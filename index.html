@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard de redes sociales</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--ink:#1d2433;--muted:#667085;--line:#e6e8ec}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--ink)}
+  header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0}
+  .franja{height:4px;background:linear-gradient(90deg,#E1306C 0 20%,#111 20% 40%,#FF0000 40% 60%,#1877F2 60% 80%,#0A66C2 80%)}
+  .acciones{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #estado{font-size:13px;color:var(--muted)}
+  .filtros{display:flex;flex-wrap:wrap;gap:10px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1000}
+  label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  select,input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  button{font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;align-self:flex-end}
+  button.sec{background:#fff;color:var(--ink)}
+  main{padding:20px 24px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
+  .kpi{grid-column:span 2}
+  .kpi .v{font-size:26px;font-weight:700}
+  .kpi .s{font-size:12px;color:var(--muted)}
+  .redes{grid-column:span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .red{border:1px solid var(--line);border-top:5px solid #999;border-radius:10px;padding:10px 14px}
+  .red .n{font-size:13px;font-weight:600}.red .v{font-size:22px;font-weight:700}.red .s{font-size:12px;color:var(--muted)}
+  .w4{grid-column:span 4}.w6{grid-column:span 6}.w8{grid-column:span 8}.w12{grid-column:span 12}
+  .chart{position:relative;height:280px}
+  #mapa{height:320px;border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .barra{height:10px;background:var(--line);border-radius:5px;overflow:hidden;display:inline-block;width:70%;vertical-align:middle}
+  .barra>div{height:100%}
+  .aviso{grid-column:span 12;background:#fff8e6;border:1px solid #f5d48a;border-radius:10px;padding:12px 16px;font-size:14px;display:none}
+  .nota{font-size:12px;color:var(--muted)}
+  @media(max-width:1000px){.kpi{grid-column:span 6}.w4,.w6,.w8{grid-column:span 12}}
+</style>
+</head>
+<body>
+<div class="franja"></div>
+<header>
+  <h1>Dashboard de redes sociales</h1>
+  <div class="acciones">
+    <span id="estado">Cargando datos...</span>
+    <label>Actualización automática
+      <select id="fIntervalo">
+        <option value="0">Desactivada</option>
+        <option value="1">Cada 1 minuto</option>
+        <option value="5">Cada 5 minutos</option>
+        <option value="15">Cada 15 minutos</option>
+        <option value="30">Cada 30 minutos</option>
+        <option value="60">Cada hora</option>
+      </select>
+    </label>
+    <button id="btnRecargar">Actualizar ahora</button>
+  </div>
+</header>
+
+<div class="filtros">
+  <label>Red<select id="fRed"><option value="">Todas</option></select></label>
+  <label>Desde<input type="date" id="fDesde"></label>
+  <label>Hasta<input type="date" id="fHasta"></label>
+  <label>País (audiencia)<select id="fPais"><option value="">Todos</option></select></label>
+  <label>Tipo de contenido<select id="fTipo"><option value="">Todos</option></select></label>
+  <button class="sec" id="btnLimpiar">Quitar filtros</button>
+</div>
+
+<main>
+  <div class="aviso" id="aviso"></div>
+
+  <div class="redes" id="tarjetasRed"></div>
+
+  <div class="card kpi"><h2>Seguidores totales</h2><div class="v" id="kSeg">-</div><div class="s">Último dato del periodo</div></div>
+  <div class="card kpi"><h2>Crecimiento neto</h2><div class="v" id="kNeto">-</div><div class="s">Nuevos menos bajas</div></div>
+  <div class="card kpi"><h2>Nuevos / bajas</h2><div class="v" id="kNB">-</div><div class="s">En el periodo</div></div>
+  <div class="card kpi"><h2>Alcance</h2><div class="v" id="kAlc">-</div><div class="s">Suma del periodo</div></div>
+  <div class="card kpi"><h2>Engagement</h2><div class="v" id="kEng">-</div><div class="s">Interacciones / alcance</div></div>
+  <div class="card kpi"><h2>Retención promedio</h2><div class="v" id="kRet">-</div><div class="s">Contenidos con dato</div></div>
+
+  <div class="card w8"><h2>Seguidores por día</h2><div class="chart"><canvas id="cSeg"></canvas></div></div>
+  <div class="card w4"><h2>Nuevos y bajas por red</h2><div class="chart"><canvas id="cNB"></canvas></div></div>
+
+  <div class="card w12"><h2>Proyección hacia monetización</h2><div id="proy"></div></div>
+
+  <div class="card w6"><h2>Contenido con más visualizaciones</h2><div id="top"></div></div>
+  <div class="card w6"><h2>Engagement por nicho o tema</h2><div class="chart"><canvas id="cNicho"></canvas></div></div>
+
+  <div class="card w4"><h2>Vistas promedio por tipo de contenido</h2><div class="chart"><canvas id="cTipo"></canvas></div></div>
+  <div class="card w4"><h2>Vistas promedio por día de publicación</h2><div class="chart"><canvas id="cDia"></canvas></div></div>
+  <div class="card w4"><h2>Vistas promedio por hora de publicación</h2><div class="chart"><canvas id="cHora"></canvas></div></div>
+
+  <div class="card w6"><h2>Audiencia por género y edad</h2><div class="chart"><canvas id="cDemo"></canvas></div></div>
+  <div class="card w6"><h2>Audiencia por ubicación</h2><div id="mapa"></div></div>
+  <div class="card w12"><h2>Ciudades y departamentos</h2><div id="ubic"></div></div>
+</main>
+
+<script>
+/* ================= Configuración ================= */
+const CONFIG = {
+  // URL de la aplicación web de Google Apps Script (termina en /exec). Opción recomendada.
+  API_URL: "https://script.google.com/macros/s/AKfycbxZ4eILnsQ0VTyMJ1OBQHkl_LDX-aqTn0ccTrBn3T_vFDMEz6JpMLO5LgK1EcufGoeJ/exec",
+  // Respaldo: ID de la hoja, se usa solo si API_URL no está configurada (requiere compartir la hoja por enlace)
+  SHEET_ID: "1iaPPo6qc-uw8f2SX2H29SnBX37UinQ82k2Hu4bS0asU",
+  INTERVALO_INICIAL_MIN: 15
+};
+const PESTANAS = ["Redes","Diario","Demografia","Ubicacion","Contenido","Proyeccion"];
+// Colores de marca de cada red
+const COLORES = {Instagram:"#E1306C",TikTok:"#111111",YouTube:"#FF0000",Facebook:"#1877F2",LinkedIn:"#0A66C2",
+  X:"#71767B",Twitter:"#1DA1F2",WhatsApp:"#25D366",Pinterest:"#E60023",Threads:"#5B5B5B",Telegram:"#26A5E4",Twitch:"#9146FF",Snapchat:"#F7C600"};
+const NEUTROS = ["#475467","#98A2B3","#344054","#D0D5DD","#667085","#1D2939","#B0B7C3"];
+const colorRed = (r,i=0) => COLORES[r] || NEUTROS[i % NEUTROS.length];
+const charts = {}; let D = {}; let FUENTE = ""; let mapa, capaMapa, temporizador;
+
+/* ================= Utilidades ================= */
+function num(v){
+  if (typeof v === "number") return v;
+  if (v === undefined || v === null) return 0;
+  let s = String(v).trim(); if (!s) return 0;
+  const p = s.endsWith("%"); s = s.replace(/[%\s$]/g,"");
+  if (/,\d+$/.test(s)) s = s.replace(/\./g,"").replace(",","."); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,""); else s = s.replace(/,/g,"");
+  const n = Number(s); return isNaN(n) ? 0 : (p ? n/100 : n);
+}
+function fecha(v){
+  if (!v) return null;
+  let m = String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return new Date(+m[1],+m[2]-1,+m[3]);
+  m = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return new Date(+m[3],+m[2]-1,+m[1]);
+  const d = new Date(v); return isNaN(d) ? null : d;
+}
+const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}` : "";
+const fmt = n => new Intl.NumberFormat("es-CO",{maximumFractionDigits:1}).format(n);
+const pct = n => new Intl.NumberFormat("es-CO",{style:"percent",maximumFractionDigits:2}).format(n);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esEjemplo = r => String(r["Red"]||"").toUpperCase() === "EJEMPLO";
+
+/* ================= Carga de datos ================= */
+function parseCSV(txt){
+  const filas=[];let fila=[],c="",q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){ if(ch=='"'){ if(txt[i+1]=='"'){c+='"';i++;} else q=false; } else c+=ch; }
+    else if(ch=='"') q=true; else if(ch==','){fila.push(c);c="";}
+    else if(ch=='\n'){fila.push(c);filas.push(fila);fila=[];c="";} else if(ch!='\r') c+=ch;}
+  if(c!==""||fila.length){fila.push(c);filas.push(fila);}
+  const cab=filas.shift()||[];
+  return filas.map(f=>Object.fromEntries(cab.map((h,i)=>[h.trim(),(f[i]??"").trim()])));
+}
+async function leerDatos(){
+  if (CONFIG.API_URL && !CONFIG.API_URL.startsWith("PEGAR")) {
+    try {
+      const r = await fetch(CONFIG.API_URL + (CONFIG.API_URL.includes("?")?"&":"?") + "t=" + Date.now());
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); FUENTE = "Apps Script"; return j.datos;
+    } catch(e) { console.warn("Apps Script no disponible, se usa la hoja compartida:", e); }
+  }
+  FUENTE = "hoja compartida";
+  const url = h => `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(h)}${h==="Proyeccion"?"&range=A3:I40":""}&t=${Date.now()}`;
+  const textos = await Promise.all(PESTANAS.map(h => fetch(url(h)).then(r => r.text())));
+  if (textos.some(t => t.trim().startsWith("<"))) throw new Error("la hoja no es accesible");
+  return Object.fromEntries(PESTANAS.map((h,i) => [h, parseCSV(textos[i])]));
+}
+async function cargar(){
+  const est = document.getElementById("estado");
+  est.textContent = "Cargando datos...";
+  try {
+    D = await leerDatos();
+    PESTANAS.forEach(h => D[h] = D[h] || []);
+    ["Diario","Demografia","Ubicacion","Contenido"].forEach(h => D[h] = D[h].filter(r => !esEjemplo(r) && r["Red"]));
+    D.Diario.forEach(r => r._f = fecha(r["Fecha"]));
+    D.Contenido.forEach(r => r._f = fecha(r["Fecha de publicación"]));
+    D.Demografia.forEach(r => r._f = fecha(r["Fecha de corte"]));
+    D.Ubicacion.forEach(r => r._f = fecha(r["Fecha de corte"]));
+    llenarFiltros(); dibujar();
+    mostrarAviso(!D.Diario.length && !D.Contenido.length ? "La conexión funciona, pero la hoja aún no tiene datos reales. Agregue filas en Diario, Contenido, Demografia y Ubicacion." : "");
+    est.textContent = "Actualizado: " + new Date().toLocaleString("es-CO") + " (fuente: " + FUENTE + ")";
+  } catch(e) {
+    est.textContent = "No se pudieron leer los datos";
+    mostrarAviso("No se pudo leer la hoja (" + e.message + "). Revise que la URL de Apps Script en CONFIG sea la de la implementación como aplicación web, con acceso para cualquier usuario.");
+  }
+}
+function mostrarAviso(t){const a=document.getElementById("aviso");a.textContent=t;a.style.display=t?"block":"none";}
+
+/* ================= Actualización automática ================= */
+function programar(){
+  clearInterval(temporizador);
+  const min = +document.getElementById("fIntervalo").value;
+  localStorage.setItem("intervalo", min);
+  if (min > 0) temporizador = setInterval(cargar, min * 60000);
+}
+
+/* ================= Filtros (aplican a todos los gráficos) ================= */
+function opciones(id, valores){
+  const s=document.getElementById(id), act=s.value, prim=s.options[0].outerHTML;
+  s.innerHTML = prim + [...new Set(valores.filter(Boolean).map(String))].sort().map(v=>`<option>${esc(v)}</option>`).join("");
+  s.value = act;
+}
+function llenarFiltros(){
+  opciones("fRed", [...D.Redes.map(r=>r["Red"]), ...D.Diario.map(r=>r["Red"]), ...D.Contenido.map(r=>r["Red"])]);
+  opciones("fPais", D.Ubicacion.map(r=>r["País"]));
+  opciones("fTipo", D.Contenido.map(r=>r["Tipo"]));
+  const fs = D.Diario.map(r=>r._f).filter(Boolean).sort((a,b)=>a-b);
+  if (fs.length && !document.getElementById("fDesde").value){
+    const ini = new Date(fs[fs.length-1]); ini.setDate(ini.getDate()-89);
+    document.getElementById("fDesde").value = iso(ini < fs[0] ? fs[0] : ini);
+    document.getElementById("fHasta").value = iso(fs[fs.length-1]);
+  }
+}
+function F(){
+  const g=id=>document.getElementById(id).value;
+  return {red:g("fRed"), desde:fecha(g("fDesde")), hasta:fecha(g("fHasta")), pais:g("fPais"), tipo:g("fTipo")};
+}
+const enRango = (d,f) => !d || ((!f.desde || d >= f.desde) && (!f.hasta || d <= f.hasta));
+const deRed = (r,f) => !f.red || r["Red"] === f.red;
+
+/* ================= Gráficos ================= */
+Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+Chart.defaults.color = "#475467";
+Chart.defaults.borderColor = "#eef0f3";
+const base = {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{boxWidth:12}}}};
+function grafico(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); }
+
+// Promedio de vistas por clave, una serie por red con su color
+function porClaveYRed(filas, clave, claves){
+  const redes=[...new Set(filas.map(r=>r["Red"]))];
+  const datasets = redes.map((red,i)=>({label:red, backgroundColor:colorRed(red,i),
+    data: claves.map(k=>{const g=filas.filter(r=>r["Red"]===red && String(clave(r))===String(k));
+      return g.length ? g.reduce((a,r)=>a+num(r["Visualizaciones"]),0)/g.length : 0;})}));
+  return {labels:claves, datasets};
+}
+
+function dibujar(){
+  const f = F();
+  const dia  = D.Diario.filter(r => deRed(r,f) && enRango(r._f,f));
+  const cont = D.Contenido.filter(r => deRed(r,f) && enRango(r._f,f) && (!f.tipo || r["Tipo"]===f.tipo));
+  const redesVis = [...new Set([...D.Redes.map(r=>r["Red"]), ...D.Diario.map(r=>r["Red"])])].filter(r=>r && (!f.red || r===f.red));
+
+  // Tarjetas por red
+  const ult = {}; dia.forEach(r => { if(!ult[r["Red"]] || r._f > ult[r["Red"]]._f) ult[r["Red"]] = r; });
+  document.getElementById("tarjetasRed").innerHTML = redesVis.map((red,i)=>{
+    const u=ult[red], n=dia.filter(r=>r["Red"]===red).reduce((a,r)=>a+num(r["Nuevos"])-num(r["Bajas"]),0);
+    const info=D.Redes.find(r=>r["Red"]===red)||{};
+    return `<div class="red" style="border-top-color:${colorRed(red,i)}"><div class="n">${esc(red)} <span class="nota">${esc(info["Usuario"]||"")}</span></div>
+      <div class="v">${u?fmt(num(u["Seguidores"])):"-"}</div><div class="s">${u?(n>=0?"+":"")+fmt(n)+" en el periodo":"Sin datos"}</div></div>`;}).join("");
+
+  // KPI
+  const segTot = Object.values(ult).reduce((a,r)=>a+num(r["Seguidores"]),0);
+  const nuevos = dia.reduce((a,r)=>a+num(r["Nuevos"]),0), bajas = dia.reduce((a,r)=>a+num(r["Bajas"]),0);
+  const alc = dia.reduce((a,r)=>a+num(r["Alcance"]),0), inter = dia.reduce((a,r)=>a+num(r["Interacciones"]),0);
+  const ret = cont.filter(r=>num(r["Retención promedio"])>0);
+  document.getElementById("kSeg").textContent = Object.keys(ult).length ? fmt(segTot) : "-";
+  document.getElementById("kNeto").textContent = dia.length ? (nuevos-bajas>=0?"+":"")+fmt(nuevos-bajas) : "-";
+  document.getElementById("kNB").textContent = dia.length ? fmt(nuevos)+" / "+fmt(bajas) : "-";
+  document.getElementById("kAlc").textContent = dia.length ? fmt(alc) : "-";
+  document.getElementById("kEng").textContent = alc ? pct(inter/alc) : "-";
+  document.getElementById("kRet").textContent = ret.length ? pct(ret.reduce((a,r)=>a+num(r["Retención promedio"]),0)/ret.length) : "-";
+
+  // Seguidores por día
+  const fechas = [...new Set(dia.map(r=>iso(r._f)))].sort();
+  const redesDia = [...new Set(dia.map(r=>r["Red"]))];
+  grafico("cSeg",{type:"line",data:{labels:fechas,datasets:redesDia.map((red,i)=>({label:red,borderColor:colorRed(red,i),backgroundColor:colorRed(red,i),
+    tension:.25,pointRadius:0,borderWidth:2,spanGaps:true,
+    data:fechas.map(fc=>{const r=dia.find(x=>x["Red"]===red&&iso(x._f)===fc);return r?num(r["Seguidores"]):null;})}))},options:base});
+
+  // Nuevos y bajas por red (bajas en tono claro del mismo color)
+  grafico("cNB",{type:"bar",data:{labels:redesDia,datasets:[
+    {label:"Nuevos",backgroundColor:redesDia.map((r,i)=>colorRed(r,i)),data:redesDia.map(red=>dia.filter(r=>r["Red"]===red).reduce((a,r)=>a+num(r["Nuevos"]),0))},
+    {label:"Bajas",backgroundColor:redesDia.map((r,i)=>colorRed(r,i)+"55"),data:redesDia.map(red=>dia.filter(r=>r["Red"]===red).reduce((a,r)=>a+num(r["Bajas"]),0))}]},
+    options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>c[0].label+" · "+c[0].dataset.label}}}}});
+
+  // Proyección
+  const proy = (D.Proyeccion||[]).filter(r=>r["Red"]&&r["Requisito"]&&deRed(r,f));
+  document.getElementById("proy").innerHTML = proy.length ? `<table><tr><th>Red</th><th>Requisito</th><th class="n">Actual</th><th class="n">Meta</th><th style="width:26%">Avance</th><th class="n">Días estimados</th></tr>`+
+    proy.map((r,i)=>{const av=Math.min(1,num(r["Avance"]));return `<tr><td><span class="punto" style="background:${colorRed(r["Red"],i)}"></span>${esc(r["Red"])}</td><td>${esc(r["Requisito"])}</td><td class="n">${fmt(num(r["Valor actual"]))}</td><td class="n">${fmt(num(r["Meta"]))}</td>
+      <td><div class="barra"><div style="width:${av*100}%;background:${colorRed(r["Red"],i)}"></div></div> ${pct(av)}</td><td class="n">${esc(r["Días estimados para la meta"]||"-")}</td></tr>`;}).join("")+
+    `</table><p class="nota">Metas: Google (2026), YouTube Partner Program; TikTok (2024), Creator Rewards Program. Los días estimados suponen que se mantiene el crecimiento de los últimos 30 días.</p>` : "Sin datos de proyección.";
+
+  // Top contenido
+  const top = [...cont].sort((a,b)=>num(b["Visualizaciones"])-num(a["Visualizaciones"])).slice(0,10);
+  document.getElementById("top").innerHTML = top.length ? `<table><tr><th>Contenido</th><th>Red</th><th>Tipo</th><th class="n">Vistas</th><th class="n">Engagement</th></tr>`+
+    top.map((r,i)=>`<tr><td>${esc(r["Título o enlace"])}</td><td><span class="punto" style="background:${colorRed(r["Red"],i)}"></span>${esc(r["Red"])}</td><td>${esc(r["Tipo"])}</td><td class="n">${fmt(num(r["Visualizaciones"]))}</td><td class="n">${pct(num(r["Engagement"]))}</td></tr>`).join("")+`</table>` : "Sin contenido en el periodo.";
+
+  // Engagement por nicho, una serie por red
+  const nichos=[...new Set(cont.map(r=>r["Nicho o tema"]||"Sin dato"))];
+  const redesC=[...new Set(cont.map(r=>r["Red"]))];
+  grafico("cNicho",{type:"bar",data:{labels:nichos,datasets:redesC.map((red,i)=>({label:red,backgroundColor:colorRed(red,i),
+    data:nichos.map(n=>{const g=cont.filter(r=>r["Red"]===red&&(r["Nicho o tema"]||"Sin dato")===n);const v=g.reduce((a,r)=>a+num(r["Visualizaciones"]),0);return v?g.reduce((a,r)=>a+num(r["Interacciones"]),0)/v*100:0;})}))},
+    options:{...base,indexAxis:"y",scales:{x:{ticks:{callback:v=>v+"%"}}}}});
+
+  // Tipo, día y hora
+  const tipos=[...new Set(cont.map(r=>r["Tipo"]||"Sin dato"))];
+  grafico("cTipo",{type:"bar",data:porClaveYRed(cont,r=>r["Tipo"]||"Sin dato",tipos),options:base});
+  const dias=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+  grafico("cDia",{type:"bar",data:porClaveYRed(cont,r=>r["Día de la semana"],dias),options:base});
+  const horas=[...Array(24).keys()];
+  const dh=porClaveYRed(cont,r=>parseInt(String(r["Hora"]||"").split(":")[0]),horas); dh.labels=horas.map(h=>h+":00");
+  grafico("cHora",{type:"bar",data:dh,options:base});
+
+  // Demografía: último corte dentro del periodo, promedio entre redes
+  const demo = ultimoCorte(D.Demografia.filter(r=>deRed(r,f)&&enRango(r._f,f)));
+  const edades=[...new Set(demo.map(r=>r["Rango de edad"]))].sort(), generos=[...new Set(demo.map(r=>r["Género"]))];
+  const colGen = g => /mujer|femen/i.test(g) ? "#E1306C" : /hombre|mascul/i.test(g) ? "#1877F2" : "#98A2B3";
+  const nRedes = Math.max(1,new Set(demo.map(r=>r["Red"])).size);
+  grafico("cDemo",{type:"bar",data:{labels:edades,datasets:generos.map(g=>({label:g,backgroundColor:colGen(g),
+    data:edades.map(e=>demo.filter(r=>r["Rango de edad"]===e&&r["Género"]===g).reduce((a,r)=>a+num(r["% de audiencia"]),0)/nRedes*100)}))},
+    options:{...base,scales:{y:{ticks:{callback:v=>v+"%"}}}}});
+
+  // Ubicación
+  const ub = ultimoCorte(D.Ubicacion.filter(r=>deRed(r,f)&&enRango(r._f,f)&&(!f.pais||r["País"]===f.pais)));
+  const nRedesU = Math.max(1,new Set(ub.map(x=>x["Red"])).size);
+  const porLugar={}; ub.forEach(r=>{const k=[r["Ciudad"],r["Departamento o estado"],r["País"]].filter(Boolean).join(", ");
+    (porLugar[k]??=({r,p:0,redes:new Set()})); porLugar[k].p+=num(r["% de audiencia"])/nRedesU; porLugar[k].redes.add(r["Red"]);});
+  const lug = Object.entries(porLugar).sort((a,b)=>b[1].p-a[1].p);
+  document.getElementById("ubic").innerHTML = lug.length ? `<table><tr><th>Lugar</th><th>Redes</th><th class="n">% de audiencia</th></tr>`+
+    lug.slice(0,25).map(([k,o])=>`<tr><td>${esc(k)}</td><td>${[...o.redes].map((r,i)=>`<span class="punto" style="background:${colorRed(r,i)}"></span>${esc(r)}`).join(" ")}</td><td class="n">${pct(o.p)}</td></tr>`).join("")+`</table>` : "Sin datos de ubicación.";
+  pintarMapa(lug);
+}
+function ultimoCorte(filas){
+  const max={}; filas.forEach(r=>{ if(r._f && (!max[r["Red"]] || r._f>max[r["Red"]])) max[r["Red"]]=r._f; });
+  return filas.filter(r=>!r._f || +r._f===+max[r["Red"]]);
+}
+
+/* ================= Mapa ================= */
+async function geocodificar(lugar){
+  const cache=JSON.parse(localStorage.getItem("geo")||"{}");
+  if (lugar in cache) return cache[lugar];
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(lugar));
+  const j=await r.json(); const p=j[0]?[+j[0].lat,+j[0].lon]:null;
+  cache[lugar]=p; localStorage.setItem("geo",JSON.stringify(cache));
+  await new Promise(s=>setTimeout(s,1100)); // máximo 1 consulta por segundo
+  return p;
+}
+let turnoMapa=0;
+async function pintarMapa(lug){
+  const turno=++turnoMapa;
+  if(!mapa){mapa=L.map("mapa").setView([4.6,-74.1],4);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(mapa);}
+  if(capaMapa) capaMapa.remove(); capaMapa=L.layerGroup().addTo(mapa);
+  const pts=[];
+  for(const [k,o] of lug.slice(0,40)){
+    let p=null; const la=num(o.r["Latitud (opcional)"]), lo=num(o.r["Longitud (opcional)"]);
+    if(la||lo) p=[la,lo]; else { try{ p=await geocodificar(k); }catch(e){} }
+    if(turno!==turnoMapa) return;
+    if(!p) continue; pts.push(p);
+    const red=[...o.redes][0];
+    L.circleMarker(p,{radius:6+Math.sqrt(o.p*100)*3,color:o.redes.size>1?"#344054":colorRed(red),fillOpacity:.45}).bindTooltip(k+": "+pct(o.p)).addTo(capaMapa);
+  }
+  if(pts.length) mapa.fitBounds(pts,{maxZoom:7,padding:[20,20]});
+}
+
+/* ================= Inicio ================= */
+["fRed","fDesde","fHasta","fPais","fTipo"].forEach(id=>document.getElementById(id).addEventListener("change",dibujar));
+document.getElementById("btnLimpiar").addEventListener("click",()=>{["fRed","fPais","fTipo","fDesde","fHasta"].forEach(id=>document.getElementById(id).value="");llenarFiltros();dibujar();});
+document.getElementById("btnRecargar").addEventListener("click",cargar);
+document.getElementById("fIntervalo").addEventListener("change",programar);
+document.getElementById("fIntervalo").value = localStorage.getItem("intervalo") ?? CONFIG.INTERVALO_INICIAL_MIN;
+programar(); cargar();
+</script>
+</body>
+</html>
