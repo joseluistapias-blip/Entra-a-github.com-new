@@ -3,52 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard de redes sociales</title>
+<title>Dashboard de redes sociales · Cavilando Críticamente</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  :root{--ink:#1d2433;--muted:#667085;--line:#e6e8ec}
+  :root{--ink:#101828;--ink2:#344054;--muted:#667085;--line:#e4e7ec;--soft:#f9fafb;--up:#067647;--down:#b42318}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--ink)}
-  header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-  header h1{font-size:20px;margin:0}
-  .franja{height:4px;background:linear-gradient(90deg,#E1306C 0 20%,#111 20% 40%,#FF0000 40% 60%,#1877F2 60% 80%,#0A66C2 80%)}
-  .acciones{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  #estado{font-size:13px;color:var(--muted)}
-  .filtros{display:flex;flex-wrap:wrap;gap:10px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1000}
+  .franja{height:4px;background:linear-gradient(90deg,#C13584 0 25%,#111 25% 50%,#FF0000 50% 75%,#1877F2 75%)}
+  header{padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+  header h1{font-size:19px;margin:0}
+  header .sub{font-size:12px;color:var(--muted)}
+  .acciones{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  #estado{font-size:12px;color:var(--muted);align-self:center}
+  .filtros{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:10px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1000}
   label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-  select,input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-  button{font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;align-self:flex-end}
-  button.sec{background:#fff;color:var(--ink)}
-  main{padding:20px 24px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
-  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  .card h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
-  .kpi{grid-column:span 2}
-  .kpi .v{font-size:26px;font-weight:700}
-  .kpi .s{font-size:12px;color:var(--muted)}
-  .redes{grid-column:span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-  .red{border:1px solid var(--line);border-top:5px solid #999;border-radius:10px;padding:10px 14px}
-  .red .n{font-size:13px;font-weight:600}.red .v{font-size:22px;font-weight:700}.red .s{font-size:12px;color:var(--muted)}
-  .w4{grid-column:span 4}.w6{grid-column:span 6}.w8{grid-column:span 8}.w12{grid-column:span 12}
-  .chart{position:relative;height:280px}
-  #mapa{height:320px;border-radius:8px}
+  select,input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--ink);border-color:var(--line)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;background:#fff;color:var(--ink);user-select:none}
+  .chip .p{width:10px;height:10px;border-radius:50%}
+  .chip.off{opacity:.4;text-decoration:line-through}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .seg button{border:0;border-right:1px solid var(--line);border-radius:0;background:#fff;color:var(--ink2);padding:6px 10px}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--ink);color:#fff}
+  main{padding:18px 24px 40px;display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+  .card h2{font-size:14px;margin:0;color:var(--ink2);font-weight:600}
+  .card .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}.w6{grid-column:span 6}.w7{grid-column:span 7}.w8{grid-column:span 8}.w12{grid-column:span 12}
+  .redes{grid-column:span 12;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .red{border:1px solid var(--line);border-top:4px solid #999;border-radius:10px;padding:12px 14px;cursor:pointer;transition:box-shadow .15s}
+  .red:hover{box-shadow:0 2px 10px rgba(16,24,40,.08)}
+  .red.sel{box-shadow:0 0 0 2px var(--ink)}
+  .red.off{opacity:.45}
+  .red .t{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+  .red .t span{font-weight:400;color:var(--muted)}
+  .red .v{font-size:24px;font-weight:700;margin-top:4px}
+  .red .l{font-size:12px;color:var(--muted)}
+  .red .mini{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:12px}
+  .red .mini b{font-weight:600;color:var(--ink)}
+  .red canvas{margin-top:6px;height:36px!important}
+  .kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .kpi .n{font-size:12px;color:var(--muted)}
+  .kpi .v{font-size:24px;font-weight:700;margin:2px 0}
+  .delta{font-size:12px;font-weight:600}
+  .delta.up{color:var(--up)}.delta.down{color:var(--down)}.delta.na{color:var(--muted);font-weight:400}
+  .chart{position:relative;height:300px}
+  .chart.s{height:240px}
+  .vacio{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;background:var(--soft);border-radius:8px;padding:20px;min-height:160px}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-  th{color:var(--muted);font-weight:600}
-  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;white-space:nowrap}
+  th.ord{cursor:pointer}
+  th.ord:hover{color:var(--ink)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr.click{cursor:pointer}
+  tr.click:hover{background:var(--soft)}
+  tr.sel{background:#eef4ff}
   .punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-  .barra{height:10px;background:var(--line);border-radius:5px;overflow:hidden;display:inline-block;width:70%;vertical-align:middle}
-  .barra>div{height:100%}
-  .aviso{grid-column:span 12;background:#fff8e6;border:1px solid #f5d48a;border-radius:10px;padding:12px 16px;font-size:14px;display:none}
+  .barra{height:8px;background:var(--line);border-radius:4px;overflow:hidden;width:100%;margin-top:4px}
+  .barra>div{height:100%;border-radius:4px}
+  .aviso{grid-column:span 12;background:#fffaeb;border:1px solid #fedf89;border-radius:10px;padding:10px 14px;font-size:13px;display:none}
+  .hall{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .hall li{font-size:13px;line-height:1.45;padding-left:14px;position:relative}
+  .hall li:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--ink2)}
   .nota{font-size:12px;color:var(--muted)}
-  @media(max-width:1000px){.kpi{grid-column:span 6}.w4,.w6,.w8{grid-column:span 12}}
+  .ok{color:var(--up);font-weight:600}.no{color:#98a2b3}
+  #mapa{height:300px;border-radius:8px}
+  .scroll{max-height:420px;overflow:auto}
+  @media(max-width:1100px){.redes{grid-column:span 12;grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}.w3,.w4,.w5,.w6,.w7,.w8{grid-column:span 12}}
+  @media(max-width:600px){.redes,.kpis{grid-template-columns:1fr 1fr}main,.filtros,header{padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
 <div class="franja"></div>
 <header>
-  <h1>Dashboard de redes sociales</h1>
+  <div>
+    <h1>Dashboard de redes sociales</h1>
+    <div class="sub" id="subtitulo">Cavilando Críticamente</div>
+  </div>
   <div class="acciones">
     <span id="estado">Cargando datos...</span>
     <label>Actualización automática
@@ -66,11 +104,16 @@
 </header>
 
 <div class="filtros">
-  <label>Red<select id="fRed"><option value="">Todas</option></select></label>
+  <label>Redes (clic para incluir o quitar)<div class="chips" id="chipsRed"></div></label>
+  <label>Periodo
+    <div class="seg" id="segPeriodo">
+      <button data-d="7">7 días</button><button data-d="30" class="on">30 días</button><button data-d="90">90 días</button><button data-d="0">Todo</button>
+    </div>
+  </label>
   <label>Desde<input type="date" id="fDesde"></label>
   <label>Hasta<input type="date" id="fHasta"></label>
-  <label>País (audiencia)<select id="fPais"><option value="">Todos</option></select></label>
   <label>Tipo de contenido<select id="fTipo"><option value="">Todos</option></select></label>
+  <label>País (audiencia)<select id="fPais"><option value="">Todos</option></select></label>
   <button class="sec" id="btnLimpiar">Quitar filtros</button>
 </div>
 
@@ -79,46 +122,76 @@
 
   <div class="redes" id="tarjetasRed"></div>
 
-  <div class="card kpi"><h2>Seguidores totales</h2><div class="v" id="kSeg">-</div><div class="s">Último dato del periodo</div></div>
-  <div class="card kpi"><h2>Crecimiento neto</h2><div class="v" id="kNeto">-</div><div class="s">Nuevos menos bajas</div></div>
-  <div class="card kpi"><h2>Nuevos / bajas</h2><div class="v" id="kNB">-</div><div class="s">En el periodo</div></div>
-  <div class="card kpi"><h2>Alcance</h2><div class="v" id="kAlc">-</div><div class="s">Suma del periodo</div></div>
-  <div class="card kpi"><h2>Engagement</h2><div class="v" id="kEng">-</div><div class="s">Interacciones / alcance</div></div>
-  <div class="card kpi"><h2>Retención promedio</h2><div class="v" id="kRet">-</div><div class="s">Contenidos con dato</div></div>
+  <div class="kpis">
+    <div class="card kpi"><div class="n">Visualizaciones</div><div class="v" id="kVis">-</div><div class="delta" id="dVis"></div></div>
+    <div class="card kpi"><div class="n">Alcance</div><div class="v" id="kAlc">-</div><div class="delta" id="dAlc"></div></div>
+    <div class="card kpi"><div class="n">Interacciones</div><div class="v" id="kInt">-</div><div class="delta" id="dInt"></div></div>
+    <div class="card kpi"><div class="n">Engagement</div><div class="v" id="kEng">-</div><div class="delta" id="dEng"></div></div>
+    <div class="card kpi"><div class="n">Seguidores totales</div><div class="v" id="kSeg">-</div><div class="delta" id="dSeg"></div></div>
+    <div class="card kpi"><div class="n">Horas de reproducción</div><div class="v" id="kHor">-</div><div class="delta" id="dHor"></div></div>
+  </div>
 
-  <div class="card w8"><h2>Seguidores por día</h2><div class="chart"><canvas id="cSeg"></canvas></div></div>
-  <div class="card w4"><h2>Nuevos y bajas por red</h2><div class="chart"><canvas id="cNB"></canvas></div></div>
+  <div class="card w8">
+    <div class="cab"><h2>Evolución diaria</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="selMetrica">
+          <option value="Visualizaciones">Visualizaciones</option>
+          <option value="Alcance">Alcance</option>
+          <option value="Interacciones">Interacciones</option>
+          <option value="Horas de reproducción">Horas de reproducción</option>
+          <option value="Visitas al perfil">Visitas al perfil</option>
+          <option value="Seguidores">Seguidores</option>
+        </select>
+        <div class="seg" id="segModo"><button data-m="line" class="on">Líneas</button><button data-m="bar">Barras apiladas</button></div>
+        <button class="sec" id="btnZoom">Quitar zoom</button>
+      </div>
+    </div>
+    <div class="chart"><canvas id="cSerie"></canvas></div>
+    <div class="nota">Arrastre sobre la gráfica para acercar un rango de fechas. Haga clic en un día para ver su detalle.</div>
+  </div>
+  <div class="card w4">
+    <div class="cab"><h2>Lo que dicen los datos</h2></div>
+    <ul class="hall" id="hallazgos"></ul>
+    <div id="detalleDia" style="margin-top:14px"></div>
+  </div>
 
-  <div class="card w12"><h2>Proyección hacia monetización</h2><div id="proy"></div></div>
+  <div class="card w4"><div class="cab"><h2 id="tParticipacion">Participación por red</h2></div><div class="chart s" id="boxPart"><canvas id="cPart"></canvas></div><div class="nota">Clic en una porción para ver solo esa red.</div></div>
+  <div class="card w4"><div class="cab"><h2>Engagement por red</h2></div><div class="chart s" id="boxEng"><canvas id="cEng"></canvas></div><div class="nota">Interacciones dividido por alcance o, si la red no reporta alcance, por visualizaciones.</div></div>
+  <div class="card w4"><div class="cab"><h2>Reacciones en TikTok</h2></div><div class="chart s" id="boxReac"><canvas id="cReac"></canvas></div></div>
 
-  <div class="card w6"><h2>Contenido con más visualizaciones</h2><div id="top"></div></div>
-  <div class="card w6"><h2>Engagement por nicho o tema</h2><div class="chart"><canvas id="cNicho"></canvas></div></div>
+  <div class="card w12">
+    <div class="cab"><h2>Contenido publicado</h2>
+      <div style="display:flex;gap:8px"><input id="buscar" placeholder="Buscar título..." style="min-width:220px"><button class="sec" id="btnCSV">Descargar CSV</button></div>
+    </div>
+    <div class="scroll" id="tablaCont"></div>
+  </div>
 
-  <div class="card w4"><h2>Vistas promedio por tipo de contenido</h2><div class="chart"><canvas id="cTipo"></canvas></div></div>
-  <div class="card w4"><h2>Vistas promedio por día de publicación</h2><div class="chart"><canvas id="cDia"></canvas></div></div>
-  <div class="card w4"><h2>Vistas promedio por hora de publicación</h2><div class="chart"><canvas id="cHora"></canvas></div></div>
+  <div class="card w7"><div class="cab"><h2 id="tVideo">Vistas diarias del video</h2></div><div class="chart s" id="boxVideo"><canvas id="cVideo"></canvas></div></div>
+  <div class="card w5"><div class="cab"><h2>Impresiones y clics de miniatura (YouTube)</h2></div><div class="chart s" id="boxCTR"><canvas id="cCTR"></canvas></div><div class="nota">Tamaño del punto: visualizaciones. Clic en un punto para ver el video.</div></div>
 
-  <div class="card w6"><h2>Audiencia por género y edad</h2><div class="chart"><canvas id="cDemo"></canvas></div></div>
-  <div class="card w6"><h2>Audiencia por ubicación</h2><div id="mapa"></div></div>
-  <div class="card w12"><h2>Ciudades y departamentos</h2><div id="ubic"></div></div>
+  <div class="card w12"><div class="cab"><h2>Proyección hacia monetización</h2></div><div id="proy"></div></div>
+
+  <div class="card w6"><div class="cab"><h2>Audiencia por género y edad</h2></div><div class="chart s" id="boxDemo"><canvas id="cDemo"></canvas></div></div>
+  <div class="card w6"><div class="cab"><h2>Audiencia por ubicación</h2></div><div id="boxMapa"><div id="mapa"></div></div></div>
+
+  <div class="card w12"><div class="cab"><h2>Qué datos reporta cada red</h2></div><div id="cobertura"></div></div>
 </main>
 
 <script>
 /* ================= Configuración ================= */
 const CONFIG = {
-  // URL de la aplicación web de Google Apps Script (termina en /exec). Opción recomendada.
   API_URL: "https://script.google.com/macros/s/AKfycbxZ4eILnsQ0VTyMJ1OBQHkl_LDX-aqTn0ccTrBn3T_vFDMEz6JpMLO5LgK1EcufGoeJ/exec",
-  // Respaldo: ID de la hoja, se usa solo si API_URL no está configurada (requiere compartir la hoja por enlace)
   SHEET_ID: "1iaPPo6qc-uw8f2SX2H29SnBX37UinQ82k2Hu4bS0asU",
   INTERVALO_INICIAL_MIN: 15
 };
-const PESTANAS = ["Redes","Diario","Demografia","Ubicacion","Contenido","Proyeccion"];
-// Colores de marca de cada red
-const COLORES = {Instagram:"#E1306C",TikTok:"#111111",YouTube:"#FF0000",Facebook:"#1877F2",LinkedIn:"#0A66C2",
-  X:"#71767B",Twitter:"#1DA1F2",WhatsApp:"#25D366",Pinterest:"#E60023",Threads:"#5B5B5B",Telegram:"#26A5E4",Twitch:"#9146FF",Snapchat:"#F7C600"};
-const NEUTROS = ["#475467","#98A2B3","#344054","#D0D5DD","#667085","#1D2939","#B0B7C3"];
+const PESTANAS = ["Redes","Diario","Demografia","Ubicacion","Contenido","Proyeccion","VideoDiario"];
+// Colores de marca (Instagram usa el morado de su degradado para distinguirse del rojo de YouTube)
+const COLORES = {Instagram:"#C13584",TikTok:"#111111",YouTube:"#FF0000",Facebook:"#1877F2",LinkedIn:"#0A66C2",X:"#71767B",WhatsApp:"#25D366",Pinterest:"#E60023",Threads:"#5B5B5B"};
+const NEUTROS = ["#475467","#98A2B3","#344054"];
 const colorRed = (r,i=0) => COLORES[r] || NEUTROS[i % NEUTROS.length];
+const METRICAS = ["Seguidores","Visualizaciones","Alcance","Interacciones","Horas de reproducción","Visitas al perfil","Me gusta","Comentarios","Compartidos"];
 const charts = {}; let D = {}; let FUENTE = ""; let mapa, capaMapa, temporizador;
+const ESTADO = { redesOff:new Set(), periodo:30, videoSel:null, orden:{col:"Visualizaciones",asc:false} };
 
 /* ================= Utilidades ================= */
 function num(v){
@@ -126,19 +199,23 @@ function num(v){
   if (v === undefined || v === null) return 0;
   let s = String(v).trim(); if (!s) return 0;
   const p = s.endsWith("%"); s = s.replace(/[%\s$]/g,"");
-  if (/,\d+$/.test(s)) s = s.replace(/\./g,"").replace(",","."); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,""); else s = s.replace(/,/g,"");
+  if (/,\d+$/.test(s)) s = s.replace(/\./g,"").replace(",","."); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,""); else s = s.replace(/,/g,"");
   const n = Number(s); return isNaN(n) ? 0 : (p ? n/100 : n);
 }
+const tiene = (r,c) => String(r[c] ?? "").trim() !== "";
 function fecha(v){
   if (!v) return null;
   let m = String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return new Date(+m[1],+m[2]-1,+m[3]);
   m = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return new Date(+m[3],+m[2]-1,+m[1]);
-  const d = new Date(v); return isNaN(d) ? null : d;
+  const d = new Date(v); return isNaN(d) ? null : new Date(d.getFullYear(),d.getMonth(),d.getDate());
 }
 const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}` : "";
-const fmt = n => new Intl.NumberFormat("es-CO",{maximumFractionDigits:1}).format(n);
-const pct = n => new Intl.NumberFormat("es-CO",{style:"percent",maximumFractionDigits:2}).format(n);
+const corta = s => { const d=fecha(s); return d? d.toLocaleDateString("es-CO",{day:"numeric",month:"short"}) : s; };
+const fmt = n => new Intl.NumberFormat("es-CO",{maximumFractionDigits: Math.abs(n)<10?1:0}).format(n);
+const pct = (n,d=1) => new Intl.NumberFormat("es-CO",{style:"percent",maximumFractionDigits:d}).format(n);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const suma = (filas,c) => filas.reduce((a,r)=>a+num(r[c]),0);
+const addDias = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
 const esEjemplo = r => String(r["Red"]||"").toUpperCase() === "EJEMPLO";
 
 /* ================= Carga de datos ================= */
@@ -153,210 +230,401 @@ function parseCSV(txt){
   return filas.map(f=>Object.fromEntries(cab.map((h,i)=>[h.trim(),(f[i]??"").trim()])));
 }
 async function leerDatos(){
-  if (CONFIG.API_URL && !CONFIG.API_URL.startsWith("PEGAR")) {
+  if (CONFIG.API_URL) {
     try {
       const r = await fetch(CONFIG.API_URL + (CONFIG.API_URL.includes("?")?"&":"?") + "t=" + Date.now());
       if (!r.ok) throw new Error(r.status);
       const j = await r.json(); FUENTE = "Apps Script"; return j.datos;
-    } catch(e) { console.warn("Apps Script no disponible, se usa la hoja compartida:", e); }
+    } catch(e) { /* sin acceso público a Apps Script: se usa la hoja compartida */ }
   }
   FUENTE = "hoja compartida";
   const url = h => `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(h)}${h==="Proyeccion"?"&range=A3:I40":""}&t=${Date.now()}`;
-  const textos = await Promise.all(PESTANAS.map(h => fetch(url(h)).then(r => r.text())));
+  const textos = await Promise.all(PESTANAS.map(h => fetch(url(h)).then(r => r.ok ? r.text() : "")));
   if (textos.some(t => t.trim().startsWith("<"))) throw new Error("la hoja no es accesible");
-  return Object.fromEntries(PESTANAS.map((h,i) => [h, parseCSV(textos[i])]));
+  return Object.fromEntries(PESTANAS.map((h,i) => [h, parseCSV(textos[i]||"")]));
 }
 async function cargar(){
   const est = document.getElementById("estado");
   est.textContent = "Cargando datos...";
   try {
     D = await leerDatos();
-    PESTANAS.forEach(h => D[h] = D[h] || []);
-    ["Diario","Demografia","Ubicacion","Contenido"].forEach(h => D[h] = D[h].filter(r => !esEjemplo(r) && r["Red"]));
+    PESTANAS.forEach(h => D[h] = (D[h] || []));
+    ["Diario","Demografia","Ubicacion","Contenido","VideoDiario"].forEach(h => D[h] = D[h].filter(r => !esEjemplo(r) && r["Red"]));
+    D.Redes = D.Redes.filter(r => r["Red"]);
     D.Diario.forEach(r => r._f = fecha(r["Fecha"]));
-    D.Contenido.forEach(r => r._f = fecha(r["Fecha de publicación"]));
+    D.Contenido.forEach(r => { r._f = fecha(r["Fecha de publicación"]); r._id = (String(r["Título o enlace"]).match(/youtu\.be\/([\w-]+)/)||[])[1] || r["Título o enlace"]; r._t = String(r["Título o enlace"]).replace(/\s*\(https?:[^)]*\)\s*$/,""); });
+    D.VideoDiario.forEach(r => r._f = fecha(r["Fecha"]));
     D.Demografia.forEach(r => r._f = fecha(r["Fecha de corte"]));
     D.Ubicacion.forEach(r => r._f = fecha(r["Fecha de corte"]));
-    llenarFiltros(); dibujar();
-    mostrarAviso(!D.Diario.length && !D.Contenido.length ? "La conexión funciona, pero la hoja aún no tiene datos reales. Agregue filas en Diario, Contenido, Demografia y Ubicacion." : "");
-    est.textContent = "Actualizado: " + new Date().toLocaleString("es-CO") + " (fuente: " + FUENTE + ")";
+    D.redes = [...new Set([...D.Redes.map(r=>r["Red"]), ...D.Diario.map(r=>r["Red"])])];
+    const usuarios = D.Redes.map(r=>r["Usuario"]).filter(u=>u && !/por_confirmar/.test(u));
+    if (usuarios.length) document.getElementById("subtitulo").textContent = usuarios.join(" · ");
+    construirFiltros(); aplicarPeriodo(); dibujar();
+    mostrarAviso(!D.Diario.length ? "La conexión funciona, pero la hoja aún no tiene datos reales." : "");
+    est.textContent = "Actualizado " + new Date().toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}) + " · fuente: " + FUENTE;
   } catch(e) {
     est.textContent = "No se pudieron leer los datos";
-    mostrarAviso("No se pudo leer la hoja (" + e.message + "). Revise que la URL de Apps Script en CONFIG sea la de la implementación como aplicación web, con acceso para cualquier usuario.");
+    mostrarAviso("No se pudo leer la hoja de Google Sheets (" + e.message + ").");
   }
 }
 function mostrarAviso(t){const a=document.getElementById("aviso");a.textContent=t;a.style.display=t?"block":"none";}
 
-/* ================= Actualización automática ================= */
-function programar(){
-  clearInterval(temporizador);
-  const min = +document.getElementById("fIntervalo").value;
-  localStorage.setItem("intervalo", min);
-  if (min > 0) temporizador = setInterval(cargar, min * 60000);
+/* ================= Filtros ================= */
+function construirFiltros(){
+  document.getElementById("chipsRed").innerHTML = D.redes.map((r,i)=>`<span class="chip ${ESTADO.redesOff.has(r)?"off":""}" data-red="${esc(r)}"><span class="p" style="background:${colorRed(r,i)}"></span>${esc(r)}</span>`).join("");
+  document.querySelectorAll("#chipsRed .chip").forEach(c=>c.onclick=()=>alternarRed(c.dataset.red));
+  const opc=(id,vals)=>{const s=document.getElementById(id),a=s.value,p=s.options[0].outerHTML;s.innerHTML=p+[...new Set(vals.filter(Boolean))].sort().map(v=>`<option>${esc(v)}</option>`).join("");s.value=a;};
+  opc("fTipo", D.Contenido.map(r=>r["Tipo"]));
+  opc("fPais", D.Ubicacion.map(r=>r["País"]));
 }
-
-/* ================= Filtros (aplican a todos los gráficos) ================= */
-function opciones(id, valores){
-  const s=document.getElementById(id), act=s.value, prim=s.options[0].outerHTML;
-  s.innerHTML = prim + [...new Set(valores.filter(Boolean).map(String))].sort().map(v=>`<option>${esc(v)}</option>`).join("");
-  s.value = act;
+function alternarRed(red, solo=false){
+  if (solo) { const yaSolo = D.redes.every(r=>r===red || ESTADO.redesOff.has(r)) && !ESTADO.redesOff.has(red);
+    ESTADO.redesOff = yaSolo ? new Set() : new Set(D.redes.filter(r=>r!==red)); }
+  else if (ESTADO.redesOff.has(red)) ESTADO.redesOff.delete(red); else ESTADO.redesOff.add(red);
+  if (ESTADO.redesOff.size === D.redes.length) ESTADO.redesOff.clear();
+  construirFiltros(); dibujar();
 }
-function llenarFiltros(){
-  opciones("fRed", [...D.Redes.map(r=>r["Red"]), ...D.Diario.map(r=>r["Red"]), ...D.Contenido.map(r=>r["Red"])]);
-  opciones("fPais", D.Ubicacion.map(r=>r["País"]));
-  opciones("fTipo", D.Contenido.map(r=>r["Tipo"]));
-  const fs = D.Diario.map(r=>r._f).filter(Boolean).sort((a,b)=>a-b);
-  if (fs.length && !document.getElementById("fDesde").value){
-    const ini = new Date(fs[fs.length-1]); ini.setDate(ini.getDate()-89);
-    document.getElementById("fDesde").value = iso(ini < fs[0] ? fs[0] : ini);
-    document.getElementById("fHasta").value = iso(fs[fs.length-1]);
-  }
+function ultimaFecha(){ const fs=D.Diario.map(r=>r._f).filter(Boolean); return fs.length? new Date(Math.max(...fs)) : new Date(); }
+function primeraFecha(){ const fs=D.Diario.map(r=>r._f).filter(Boolean); return fs.length? new Date(Math.min(...fs)) : new Date(); }
+function aplicarPeriodo(){
+  const fin = ultimaFecha();
+  document.getElementById("fHasta").value = iso(fin);
+  document.getElementById("fDesde").value = iso(ESTADO.periodo ? addDias(fin, -(ESTADO.periodo-1)) : primeraFecha());
+  document.querySelectorAll("#segPeriodo button").forEach(b=>b.classList.toggle("on", +b.dataset.d===ESTADO.periodo));
 }
 function F(){
   const g=id=>document.getElementById(id).value;
-  return {red:g("fRed"), desde:fecha(g("fDesde")), hasta:fecha(g("fHasta")), pais:g("fPais"), tipo:g("fTipo")};
+  const desde=fecha(g("fDesde")), hasta=fecha(g("fHasta"));
+  const dias = desde&&hasta ? Math.round((hasta-desde)/864e5)+1 : 0;
+  return {desde, hasta, dias, prevDesde: desde?addDias(desde,-dias):null, prevHasta: desde?addDias(desde,-1):null,
+          tipo:g("fTipo"), pais:g("fPais"), red: r => !ESTADO.redesOff.has(r)};
 }
-const enRango = (d,f) => !d || ((!f.desde || d >= f.desde) && (!f.hasta || d <= f.hasta));
-const deRed = (r,f) => !f.red || r["Red"] === f.red;
+const enRango=(d,a,b)=>d && (!a||d>=a) && (!b||d<=b);
 
-/* ================= Gráficos ================= */
+/* ================= Gráficos: base ================= */
+if (window.ChartZoom) Chart.register(window.ChartZoom);
 Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+Chart.defaults.font.size = 12;
 Chart.defaults.color = "#475467";
-Chart.defaults.borderColor = "#eef0f3";
-const base = {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{boxWidth:12}}}};
-function grafico(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); }
-
-// Promedio de vistas por clave, una serie por red con su color
-function porClaveYRed(filas, clave, claves){
-  const redes=[...new Set(filas.map(r=>r["Red"]))];
-  const datasets = redes.map((red,i)=>({label:red, backgroundColor:colorRed(red,i),
-    data: claves.map(k=>{const g=filas.filter(r=>r["Red"]===red && String(clave(r))===String(k));
-      return g.length ? g.reduce((a,r)=>a+num(r["Visualizaciones"]),0)/g.length : 0;})}));
-  return {labels:claves, datasets};
+Chart.defaults.borderColor = "#f2f4f7";
+const tooltip = {backgroundColor:"#101828",padding:10,cornerRadius:6,titleFont:{weight:"600"},
+  callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.parsed.y ?? c.parsed.x ?? c.parsed)}`}};
+const base = () => ({responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false},
+  plugins:{legend:{position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true}}, tooltip}});
+function grafico(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); return charts[id]; }
+function vacio(boxId, canvasId, msg){
+  const box=document.getElementById(boxId);
+  if (charts[canvasId]) { charts[canvasId].destroy(); delete charts[canvasId]; }
+  box.innerHTML = `<div class="vacio">${msg}</div>`;
+}
+function lienzo(boxId, canvasId){
+  const box=document.getElementById(boxId);
+  if (!box.querySelector("canvas")) box.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+}
+function delta(id, act, prev, esPct=false){
+  const el=document.getElementById(id);
+  if (prev===null || prev===undefined || (!prev && !act)) { el.className="delta na"; el.textContent="Sin dato del periodo anterior"; return; }
+  if (!prev) { el.className="delta up"; el.textContent="Nuevo frente al periodo anterior"; return; }
+  const v = esPct ? (act-prev) : (act-prev)/prev;
+  el.className = "delta " + (v>=0?"up":"down");
+  el.textContent = (v>=0?"▲ ":"▼ ") + (esPct ? fmt(Math.abs(v)*100)+" pts" : pct(Math.abs(v))) + " vs periodo anterior";
+}
+// Engagement = interacciones / alcance (o visualizaciones si ese día la red no reporta alcance).
+// Solo cuenta filas que reportan interacciones, para no mezclar redes que no las entregan.
+function engagementDe(filas){
+  const con=filas.filter(r=>tiene(r,"Interacciones"));
+  const inter=suma(con,"Interacciones");
+  const den=con.reduce((a,r)=>a+(num(r["Alcance"])>0?num(r["Alcance"]):num(r["Visualizaciones"])),0);
+  return {inter, den, tasa: con.length&&den? inter/den : null};
 }
 
+/* ================= Dibujo ================= */
 function dibujar(){
   const f = F();
-  const dia  = D.Diario.filter(r => deRed(r,f) && enRango(r._f,f));
-  const cont = D.Contenido.filter(r => deRed(r,f) && enRango(r._f,f) && (!f.tipo || r["Tipo"]===f.tipo));
-  const redesVis = [...new Set([...D.Redes.map(r=>r["Red"]), ...D.Diario.map(r=>r["Red"])])].filter(r=>r && (!f.red || r===f.red));
+  const redesAct = D.redes.filter(f.red);
+  const dia  = D.Diario.filter(r => f.red(r["Red"]) && enRango(r._f,f.desde,f.hasta));
+  const prev = D.Diario.filter(r => f.red(r["Red"]) && enRango(r._f,f.prevDesde,f.prevHasta));
+  const hayPrev = D.Diario.some(r => r._f && r._f < f.desde);
+  const cont = D.Contenido.filter(r => f.red(r["Red"]) && (!f.tipo || r["Tipo"]===f.tipo) && (!r._f || enRango(r._f,f.desde,f.hasta)));
 
-  // Tarjetas por red
-  const ult = {}; dia.forEach(r => { if(!ult[r["Red"]] || r._f > ult[r["Red"]]._f) ult[r["Red"]] = r; });
-  document.getElementById("tarjetasRed").innerHTML = redesVis.map((red,i)=>{
-    const u=ult[red], n=dia.filter(r=>r["Red"]===red).reduce((a,r)=>a+num(r["Nuevos"])-num(r["Bajas"]),0);
-    const info=D.Redes.find(r=>r["Red"]===red)||{};
-    return `<div class="red" style="border-top-color:${colorRed(red,i)}"><div class="n">${esc(red)} <span class="nota">${esc(info["Usuario"]||"")}</span></div>
-      <div class="v">${u?fmt(num(u["Seguidores"])):"-"}</div><div class="s">${u?(n>=0?"+":"")+fmt(n)+" en el periodo":"Sin datos"}</div></div>`;}).join("");
-
-  // KPI
-  const segTot = Object.values(ult).reduce((a,r)=>a+num(r["Seguidores"]),0);
-  const nuevos = dia.reduce((a,r)=>a+num(r["Nuevos"]),0), bajas = dia.reduce((a,r)=>a+num(r["Bajas"]),0);
-  const alc = dia.reduce((a,r)=>a+num(r["Alcance"]),0), inter = dia.reduce((a,r)=>a+num(r["Interacciones"]),0);
-  const ret = cont.filter(r=>num(r["Retención promedio"])>0);
-  document.getElementById("kSeg").textContent = Object.keys(ult).length ? fmt(segTot) : "-";
-  document.getElementById("kNeto").textContent = dia.length ? (nuevos-bajas>=0?"+":"")+fmt(nuevos-bajas) : "-";
-  document.getElementById("kNB").textContent = dia.length ? fmt(nuevos)+" / "+fmt(bajas) : "-";
-  document.getElementById("kAlc").textContent = dia.length ? fmt(alc) : "-";
-  document.getElementById("kEng").textContent = alc ? pct(inter/alc) : "-";
-  document.getElementById("kRet").textContent = ret.length ? pct(ret.reduce((a,r)=>a+num(r["Retención promedio"]),0)/ret.length) : "-";
-
-  // Seguidores por día
-  const fechas = [...new Set(dia.map(r=>iso(r._f)))].sort();
-  const redesDia = [...new Set(dia.map(r=>r["Red"]))];
-  grafico("cSeg",{type:"line",data:{labels:fechas,datasets:redesDia.map((red,i)=>({label:red,borderColor:colorRed(red,i),backgroundColor:colorRed(red,i),
-    tension:.25,pointRadius:0,borderWidth:2,spanGaps:true,
-    data:fechas.map(fc=>{const r=dia.find(x=>x["Red"]===red&&iso(x._f)===fc);return r?num(r["Seguidores"]):null;})}))},options:base});
-
-  // Nuevos y bajas por red (bajas en tono claro del mismo color)
-  grafico("cNB",{type:"bar",data:{labels:redesDia,datasets:[
-    {label:"Nuevos",backgroundColor:redesDia.map((r,i)=>colorRed(r,i)),data:redesDia.map(red=>dia.filter(r=>r["Red"]===red).reduce((a,r)=>a+num(r["Nuevos"]),0))},
-    {label:"Bajas",backgroundColor:redesDia.map((r,i)=>colorRed(r,i)+"55"),data:redesDia.map(red=>dia.filter(r=>r["Red"]===red).reduce((a,r)=>a+num(r["Bajas"]),0))}]},
-    options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>c[0].label+" · "+c[0].dataset.label}}}}});
-
-  // Proyección
-  const proy = (D.Proyeccion||[]).filter(r=>r["Red"]&&r["Requisito"]&&deRed(r,f));
-  document.getElementById("proy").innerHTML = proy.length ? `<table><tr><th>Red</th><th>Requisito</th><th class="n">Actual</th><th class="n">Meta</th><th style="width:26%">Avance</th><th class="n">Días estimados</th></tr>`+
-    proy.map((r,i)=>{const av=Math.min(1,num(r["Avance"]));return `<tr><td><span class="punto" style="background:${colorRed(r["Red"],i)}"></span>${esc(r["Red"])}</td><td>${esc(r["Requisito"])}</td><td class="n">${fmt(num(r["Valor actual"]))}</td><td class="n">${fmt(num(r["Meta"]))}</td>
-      <td><div class="barra"><div style="width:${av*100}%;background:${colorRed(r["Red"],i)}"></div></div> ${pct(av)}</td><td class="n">${esc(r["Días estimados para la meta"]||"-")}</td></tr>`;}).join("")+
-    `</table><p class="nota">Metas: Google (2026), YouTube Partner Program; TikTok (2024), Creator Rewards Program. Los días estimados suponen que se mantiene el crecimiento de los últimos 30 días.</p>` : "Sin datos de proyección.";
-
-  // Top contenido
-  const top = [...cont].sort((a,b)=>num(b["Visualizaciones"])-num(a["Visualizaciones"])).slice(0,10);
-  document.getElementById("top").innerHTML = top.length ? `<table><tr><th>Contenido</th><th>Red</th><th>Tipo</th><th class="n">Vistas</th><th class="n">Engagement</th></tr>`+
-    top.map((r,i)=>`<tr><td>${esc(r["Título o enlace"])}</td><td><span class="punto" style="background:${colorRed(r["Red"],i)}"></span>${esc(r["Red"])}</td><td>${esc(r["Tipo"])}</td><td class="n">${fmt(num(r["Visualizaciones"]))}</td><td class="n">${pct(num(r["Engagement"]))}</td></tr>`).join("")+`</table>` : "Sin contenido en el periodo.";
-
-  // Engagement por nicho, una serie por red
-  const nichos=[...new Set(cont.map(r=>r["Nicho o tema"]||"Sin dato"))];
-  const redesC=[...new Set(cont.map(r=>r["Red"]))];
-  grafico("cNicho",{type:"bar",data:{labels:nichos,datasets:redesC.map((red,i)=>({label:red,backgroundColor:colorRed(red,i),
-    data:nichos.map(n=>{const g=cont.filter(r=>r["Red"]===red&&(r["Nicho o tema"]||"Sin dato")===n);const v=g.reduce((a,r)=>a+num(r["Visualizaciones"]),0);return v?g.reduce((a,r)=>a+num(r["Interacciones"]),0)/v*100:0;})}))},
-    options:{...base,indexAxis:"y",scales:{x:{ticks:{callback:v=>v+"%"}}}}});
-
-  // Tipo, día y hora
-  const tipos=[...new Set(cont.map(r=>r["Tipo"]||"Sin dato"))];
-  grafico("cTipo",{type:"bar",data:porClaveYRed(cont,r=>r["Tipo"]||"Sin dato",tipos),options:base});
-  const dias=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
-  grafico("cDia",{type:"bar",data:porClaveYRed(cont,r=>r["Día de la semana"],dias),options:base});
-  const horas=[...Array(24).keys()];
-  const dh=porClaveYRed(cont,r=>parseInt(String(r["Hora"]||"").split(":")[0]),horas); dh.labels=horas.map(h=>h+":00");
-  grafico("cHora",{type:"bar",data:dh,options:base});
-
-  // Demografía: último corte dentro del periodo, promedio entre redes
-  const demo = ultimoCorte(D.Demografia.filter(r=>deRed(r,f)&&enRango(r._f,f)));
-  const edades=[...new Set(demo.map(r=>r["Rango de edad"]))].sort(), generos=[...new Set(demo.map(r=>r["Género"]))];
-  const colGen = g => /mujer|femen/i.test(g) ? "#E1306C" : /hombre|mascul/i.test(g) ? "#1877F2" : "#98A2B3";
-  const nRedes = Math.max(1,new Set(demo.map(r=>r["Red"])).size);
-  grafico("cDemo",{type:"bar",data:{labels:edades,datasets:generos.map(g=>({label:g,backgroundColor:colGen(g),
-    data:edades.map(e=>demo.filter(r=>r["Rango de edad"]===e&&r["Género"]===g).reduce((a,r)=>a+num(r["% de audiencia"]),0)/nRedes*100)}))},
-    options:{...base,scales:{y:{ticks:{callback:v=>v+"%"}}}}});
-
-  // Ubicación
-  const ub = ultimoCorte(D.Ubicacion.filter(r=>deRed(r,f)&&enRango(r._f,f)&&(!f.pais||r["País"]===f.pais)));
-  const nRedesU = Math.max(1,new Set(ub.map(x=>x["Red"])).size);
-  const porLugar={}; ub.forEach(r=>{const k=[r["Ciudad"],r["Departamento o estado"],r["País"]].filter(Boolean).join(", ");
-    (porLugar[k]??=({r,p:0,redes:new Set()})); porLugar[k].p+=num(r["% de audiencia"])/nRedesU; porLugar[k].redes.add(r["Red"]);});
-  const lug = Object.entries(porLugar).sort((a,b)=>b[1].p-a[1].p);
-  document.getElementById("ubic").innerHTML = lug.length ? `<table><tr><th>Lugar</th><th>Redes</th><th class="n">% de audiencia</th></tr>`+
-    lug.slice(0,25).map(([k,o])=>`<tr><td>${esc(k)}</td><td>${[...o.redes].map((r,i)=>`<span class="punto" style="background:${colorRed(r,i)}"></span>${esc(r)}`).join(" ")}</td><td class="n">${pct(o.p)}</td></tr>`).join("")+`</table>` : "Sin datos de ubicación.";
-  pintarMapa(lug);
+  tarjetas(redesAct, f);
+  kpis(dia, prev, hayPrev, f);
+  serie(dia, f);
+  participacion(dia, redesAct);
+  engagementRed(dia, redesAct);
+  reacciones(dia);
+  tablaContenido(cont);
+  graficoVideo();
+  graficoCTR(cont);
+  proyeccion(f);
+  audiencia(f);
+  cobertura();
+  hallazgos(dia, cont, redesAct);
 }
+
+function tarjetas(redesAct, f){
+  const cont=document.getElementById("tarjetasRed");
+  cont.innerHTML = D.redes.map((red,i)=>{
+    const filas=D.Diario.filter(r=>r["Red"]===red);
+    const per=filas.filter(r=>enRango(r._f,f.desde,f.hasta));
+    const seg=filas.filter(r=>tiene(r,"Seguidores")).sort((a,b)=>b._f-a._f)[0];
+    const info=D.Redes.find(r=>r["Red"]===red)||{};
+    const e=engagementDe(per);
+    const off=ESTADO.redesOff.has(red), solo=!off && redesAct.length===1;
+    return `<div class="red ${off?"off":""} ${solo?"sel":""}" data-red="${esc(red)}" style="border-top-color:${colorRed(red,i)}" title="Clic: ver solo esta red. Clic de nuevo: ver todas.">
+      <div class="t">${esc(red)} <span>${esc(info["Usuario"]||"")}</span></div>
+      <div class="v">${seg?fmt(num(seg["Seguidores"])):"—"}</div><div class="l">seguidores${seg?" al "+corta(seg["Fecha"]):""}</div>
+      <div class="mini"><span>Vistas <b>${fmt(suma(per,"Visualizaciones"))}</b></span><span>Alcance <b>${suma(per,"Alcance")?fmt(suma(per,"Alcance")):"—"}</b></span>
+      <span>Interacciones <b>${e.tasa!==null?fmt(e.inter):"—"}</b></span><span>Engagement <b>${e.tasa!==null?pct(e.tasa):"—"}</b></span></div>
+      <canvas id="spk${i}"></canvas></div>`;}).join("");
+  cont.querySelectorAll(".red").forEach(el=>el.onclick=()=>alternarRed(el.dataset.red,true));
+  D.redes.forEach((red,i)=>{
+    const per=D.Diario.filter(r=>r["Red"]===red && enRango(r._f,f.desde,f.hasta)).sort((a,b)=>a._f-b._f);
+    grafico("spk"+i,{type:"line",data:{labels:per.map(r=>r["Fecha"]),datasets:[{data:per.map(r=>num(r["Visualizaciones"])),borderColor:colorRed(red,i),borderWidth:2,pointRadius:0,tension:.3,fill:{target:"origin",above:colorRed(red,i)+"18"}}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false,beginAtZero:true}},animation:false}});
+  });
+}
+
+function kpis(dia, prev, hayPrev, f){
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  const P = hayPrev ? prev : null;
+  const vis=suma(dia,"Visualizaciones"), alc=suma(dia,"Alcance"), it=suma(dia,"Interacciones"), hor=suma(dia,"Horas de reproducción");
+  set("kVis",fmt(vis)); delta("dVis",vis,P?suma(P,"Visualizaciones"):null);
+  set("kAlc",alc?fmt(alc):"—"); delta("dAlc",alc,P?suma(P,"Alcance"):null);
+  set("kInt",fmt(it)); delta("dInt",it,P?suma(P,"Interacciones"):null);
+  const e=engagementDe(dia), ep=P?engagementDe(P):null;
+  set("kEng",e.tasa!==null?pct(e.tasa):"—"); delta("dEng",e.tasa||0,ep&&ep.tasa!==null?ep.tasa:null,true);
+  const ult={}; D.Diario.filter(r=>f.red(r["Red"])&&tiene(r,"Seguidores")&&(!f.hasta||r._f<=f.hasta)).forEach(r=>{if(!ult[r["Red"]]||r._f>ult[r["Red"]]._f)ult[r["Red"]]=r;});
+  const segs=Object.values(ult);
+  set("kSeg",segs.length?fmt(suma(segs,"Seguidores")):"—");
+  const nuevos=suma(dia,"Nuevos")-suma(dia,"Bajas");
+  const dS=document.getElementById("dSeg"); dS.className="delta "+(nuevos>0?"up":nuevos<0?"down":"na");
+  dS.textContent = dia.some(r=>tiene(r,"Nuevos")||tiene(r,"Bajas")) ? (nuevos>=0?"+":"")+fmt(nuevos)+" neto en el periodo" : "Faltan datos de nuevos y bajas";
+  set("kHor",hor?fmt(hor):"—"); delta("dHor",hor,P?suma(P,"Horas de reproducción"):null);
+}
+
+let fechasSerie=[];
+function serie(dia, f){
+  const met=document.getElementById("selMetrica").value;
+  const modo=document.querySelector("#segModo .on").dataset.m;
+  const fechas=[]; for(let d=new Date(f.desde); d<=f.hasta; d=addDias(d,1)) fechas.push(iso(d));
+  fechasSerie=fechas;
+  const redes=[...new Set(dia.filter(r=>tiene(r,met)).map(r=>r["Red"]))];
+  if (!redes.length) { vacio("boxSerie","cSerie",`Ninguna de las redes seleccionadas reporta “${esc(met)}” en este periodo.`); return; }
+  restaurarCanvas("boxSerie","cSerie");
+  const datasets=redes.map(red=>{const i=D.redes.indexOf(red);return{label:red,borderColor:colorRed(red,i),backgroundColor:modo==="bar"?colorRed(red,i):colorRed(red,i)+"22",
+    borderWidth:2,pointRadius:met==="Seguidores"?5:2,pointHoverRadius:6,tension:.25,fill:false,spanGaps:met==="Seguidores",borderRadius:modo==="bar"?3:0,
+    data:(()=>{const ult=iso(new Date(Math.max(...dia.filter(x=>x["Red"]===red&&tiene(x,met)).map(x=>x._f))));return fechas.map(fc=>{const r=dia.find(x=>x["Red"]===red&&iso(x._f)===fc&&tiene(x,met));return r?num(r[met]):(met==="Seguidores"||fc>ult?null:0);});})()};});
+  const op=base();
+  op.scales={x:{stacked:modo==="bar",ticks:{callback:(v,i)=>corta(fechas[i]),maxRotation:0,autoSkip:true}},y:{stacked:modo==="bar",beginAtZero:true,ticks:{callback:v=>fmt(v)}}};
+  op.plugins.tooltip={...tooltip,callbacks:{title:c=>new Date(fecha(fechas[c[0].dataIndex])).toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"}),
+    label:c=>` ${c.dataset.label}: ${c.parsed.y===null?"sin dato":fmt(c.parsed.y)}`,footer:c=>c.length>1?"Total: "+fmt(c.reduce((a,x)=>a+(x.parsed.y||0),0)):""}};
+  op.plugins.zoom={zoom:{drag:{enabled:true,backgroundColor:"rgba(16,24,40,.08)"},mode:"x"},pan:{enabled:false}};
+  op.onClick=(e,els)=>{ if(els.length) detalleDia(fechas[els[0].index]); };
+  grafico("cSerie",{type:modo,data:{labels:fechas,datasets},options:op});
+}
+function restaurarCanvas(boxId,canvasId){ const b=document.getElementById(boxId); if(!b.querySelector("canvas")) b.innerHTML=`<canvas id="${canvasId}"></canvas>`; }
+
+function detalleDia(fc){
+  const filas=D.Diario.filter(r=>iso(r._f)===fc && !ESTADO.redesOff.has(r["Red"]));
+  const vids=D.VideoDiario.filter(r=>iso(r._f)===fc).sort((a,b)=>num(b["Visualizaciones"])-num(a["Visualizaciones"]));
+  const cols=["Visualizaciones","Alcance","Interacciones"];
+  document.getElementById("detalleDia").innerHTML=`<div class="nota" style="margin-bottom:6px"><b>${new Date(fecha(fc)).toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"})}</b></div>
+   <table><tr><th>Red</th>${cols.map(c=>`<th class="n">${c}</th>`).join("")}</tr>${filas.map(r=>`<tr><td><span class="punto" style="background:${colorRed(r["Red"],D.redes.indexOf(r["Red"]))}"></span>${esc(r["Red"])}</td>${cols.map(c=>`<td class="n">${tiene(r,c)?fmt(num(r[c])):"—"}</td>`).join("")}</tr>`).join("")}</table>
+   ${vids.length?`<div class="nota" style="margin-top:8px">Videos de YouTube con vistas ese día: ${vids.slice(0,3).map(v=>esc(v["Título"])+" ("+fmt(num(v["Visualizaciones"]))+")").join("; ")}</div>`:""}`;
+}
+
+function participacion(dia, redesAct){
+  const met=document.getElementById("selMetrica").value==="Seguidores"?"Visualizaciones":document.getElementById("selMetrica").value;
+  document.getElementById("tParticipacion").textContent="Participación por red: "+met.toLowerCase();
+  const redes=redesAct.filter(r=>suma(dia.filter(x=>x["Red"]===r),met)>0);
+  if(!redes.length){ vacio("boxPart","cPart","Sin datos de "+esc(met.toLowerCase())+" en el periodo."); return; }
+  restaurarCanvas("boxPart","cPart");
+  const vals=redes.map(r=>suma(dia.filter(x=>x["Red"]===r),met)), tot=vals.reduce((a,b)=>a+b,0);
+  grafico("cPart",{type:"doughnut",data:{labels:redes,datasets:[{data:vals,backgroundColor:redes.map(r=>colorRed(r,D.redes.indexOf(r))),borderColor:"#fff",borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"right",labels:{boxWidth:10,usePointStyle:true,
+      generateLabels:ch=>ch.data.labels.map((l,i)=>({text:`${l}  ${pct(vals[i]/tot)}`,fillStyle:ch.data.datasets[0].backgroundColor[i],strokeStyle:"#fff",pointStyle:"circle",index:i}))}},
+      tooltip:{...tooltip,callbacks:{label:c=>` ${c.label}: ${fmt(c.parsed)} (${pct(c.parsed/tot)})`}}},
+      onClick:(e,els)=>{ if(els.length) alternarRed(redes[els[0].index],true); }}});
+}
+
+function engagementRed(dia, redesAct){
+  const datos=redesAct.map(r=>({r,e:engagementDe(dia.filter(x=>x["Red"]===r))})).filter(x=>x.e.tasa!==null&&x.e.den>0);
+  if(!datos.length){ vacio("boxEng","cEng","Sin interacciones registradas en el periodo."); return; }
+  restaurarCanvas("boxEng","cEng");
+  datos.sort((a,b)=>b.e.tasa-a.e.tasa);
+  grafico("cEng",{type:"bar",data:{labels:datos.map(x=>x.r),datasets:[{label:"Engagement",data:datos.map(x=>x.e.tasa*100),backgroundColor:datos.map(x=>colorRed(x.r,D.redes.indexOf(x.r))),borderRadius:4,barThickness:22}]},
+    options:{...base(),indexAxis:"y",plugins:{legend:{display:false},tooltip:{...tooltip,callbacks:{label:c=>{const x=datos[c.dataIndex];return ` ${fmt(x.e.tasa*100)} % (${fmt(x.e.inter)} interacciones / ${fmt(x.e.den)})`;}}}},
+      scales:{x:{beginAtZero:true,ticks:{callback:v=>v+" %"}},y:{grid:{display:false}}},onClick:(e,els)=>{if(els.length)alternarRed(datos[els[0].index].r,true);}}});
+}
+
+function reacciones(dia){
+  const tk=dia.filter(r=>r["Red"]==="TikTok"&&(tiene(r,"Me gusta")||tiene(r,"Compartidos"))).sort((a,b)=>a._f-b._f);
+  if(!tk.length){ vacio("boxReac","cReac", ESTADO.redesOff.has("TikTok")?"TikTok está oculto en el filtro de redes.":"Sin datos de me gusta, comentarios y compartidos en el periodo."); return; }
+  restaurarCanvas("boxReac","cReac");
+  const ds=[["Me gusta","#111111"],["Comentarios","#667085"],["Compartidos","#B0B7C3"],["Visitas al perfil","#25A6A0"]].map(([c,col])=>({label:c,data:tk.map(r=>num(r[c])),backgroundColor:col,borderRadius:3,stack:c==="Visitas al perfil"?"b":"a"}));
+  const op=base(); op.scales={x:{stacked:true,ticks:{callback:(v,i)=>corta(tk[i]["Fecha"]),maxRotation:0}},y:{stacked:true,beginAtZero:true}};
+  grafico("cReac",{type:"bar",data:{labels:tk.map(r=>r["Fecha"]),datasets:ds},options:op});
+}
+
+const COLS_CONT=[["_t","Contenido"],["Red","Red"],["Tipo","Tipo"],["Fecha de publicación","Publicado"],["Visualizaciones","Vistas"],["Horas de reproducción","Horas"],["Impresiones","Impresiones"],["CTR de miniatura","CTR"],["Suscriptores ganados","Suscr."],["Interacciones","Interacc."],["Duración (s)","Duración"]];
+let contVisible=[];
+function tablaContenido(cont){
+  const q=document.getElementById("buscar").value.trim().toLowerCase();
+  let filas=cont.filter(r=>!q||r._t.toLowerCase().includes(q));
+  const {col,asc}=ESTADO.orden;
+  const numerica=!["_t","Red","Tipo","Fecha de publicación"].includes(col);
+  filas.sort((a,b)=>{const x=numerica?num(a[col]):String(a[col]||""),y=numerica?num(b[col]):String(b[col]||"");return (x>y?1:x<y?-1:0)*(asc?1:-1);});
+  contVisible=filas;
+  if(!filas.length){ document.getElementById("tablaCont").innerHTML=`<div class="vacio">${cont.length?"Ningún contenido coincide con la búsqueda.":"No hay contenido registrado para las redes y el periodo elegidos. Por ahora solo hay videos de YouTube cargados."}</div>`; return; }
+  const maxV=Math.max(...filas.map(r=>num(r["Visualizaciones"])),1);
+  const fmtCol=(r,c)=>{ if(c==="CTR de miniatura") return tiene(r,c)?pct(num(r[c])):"—"; if(c==="Fecha de publicación") return r[c]?corta(r[c]):"—"; if(c==="Horas de reproducción") return tiene(r,c)?fmt(num(r[c])):"—";
+    if(["Red","Tipo"].includes(c)) return esc(r[c]||"—"); return tiene(r,c)?fmt(num(r[c])):"—"; };
+  document.getElementById("tablaCont").innerHTML=`<table><tr>${COLS_CONT.map(([c,t])=>`<th class="ord ${["_t","Red","Tipo","Fecha de publicación"].includes(c)?"":"n"}" data-c="${c}">${t}${col===c?(asc?" ▲":" ▼"):""}</th>`).join("")}</tr>
+   ${filas.map((r,i)=>`<tr class="click ${ESTADO.videoSel===r._id?"sel":""}" data-i="${i}"><td><span class="punto" style="background:${colorRed(r["Red"],D.redes.indexOf(r["Red"]))}"></span>${esc(r._t)}
+     <div class="barra"><div style="width:${num(r["Visualizaciones"])/maxV*100}%;background:${colorRed(r["Red"],D.redes.indexOf(r["Red"]))}"></div></div></td>
+     ${COLS_CONT.slice(1).map(([c])=>`<td class="${["Red","Tipo","Fecha de publicación"].includes(c)?"":"n"}">${fmtCol(r,c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  document.querySelectorAll("#tablaCont th.ord").forEach(th=>th.onclick=()=>{const c=th.dataset.c;ESTADO.orden={col:c,asc:ESTADO.orden.col===c?!ESTADO.orden.asc:false};tablaContenido(cont);});
+  document.querySelectorAll("#tablaCont tr.click").forEach(tr=>tr.onclick=()=>{ESTADO.videoSel=contVisible[+tr.dataset.i]._id;tablaContenido(cont);graficoVideo();});
+  if(!ESTADO.videoSel && filas[0]) ESTADO.videoSel=filas[0]._id;
+}
+
+function graficoVideo(){
+  let v=D.Contenido.find(r=>r._id===ESTADO.videoSel);
+  if(v && ESTADO.redesOff.has(v["Red"])) v=null;
+  document.getElementById("tVideo").textContent = v ? "Vistas diarias: "+v._t : "Vistas diarias del video";
+  const filas=D.VideoDiario.filter(r=>r["ID"]===ESTADO.videoSel).sort((a,b)=>a._f-b._f);
+  if(!v||!filas.length){ vacio("boxVideo","cVideo", v? "Esta red no entrega vistas diarias por publicación; solo YouTube las exporta.":"Seleccione un contenido en la tabla. Por ahora solo YouTube entrega vistas diarias por video."); return; }
+  restaurarCanvas("boxVideo","cVideo");
+  const ini=filas[0]._f, fin=filas[filas.length-1]._f, fechas=[]; for(let d=new Date(ini); d<=fin; d=addDias(d,1)) fechas.push(iso(d));
+  let acum=0; const diario=fechas.map(fc=>{const r=filas.find(x=>iso(x._f)===fc);return r?num(r["Visualizaciones"]):0;}), acumulado=diario.map(x=>acum+=x);
+  const op=base(); op.scales={x:{ticks:{callback:(val,i)=>corta(fechas[i]),maxRotation:0}},y:{beginAtZero:true}};
+  op.plugins.tooltip={...tooltip,callbacks:{title:c=>corta(fechas[c[0].dataIndex]),label:c=>` ${c.dataset.label}: ${fmt(c.parsed.y)}`}};
+  grafico("cVideo",{data:{labels:fechas,datasets:[
+    {type:"bar",label:"Vistas del día",data:diario,backgroundColor:colorRed(v["Red"]),borderRadius:4,maxBarThickness:28},
+    {type:"line",label:"Acumulado",data:acumulado,borderColor:"#98A2B3",borderWidth:2,pointRadius:2,tension:.2}]},options:op});
+}
+
+function graficoCTR(cont){
+  const yt=cont.filter(r=>tiene(r,"Impresiones")&&num(r["Impresiones"])>0);
+  if(!yt.length){ vacio("boxCTR","cCTR","Sin datos de impresiones de miniatura para el filtro actual (solo YouTube los reporta)."); return; }
+  restaurarCanvas("boxCTR","cCTR");
+  const maxV=Math.max(...yt.map(r=>num(r["Visualizaciones"])),1);
+  grafico("cCTR",{type:"bubble",data:{datasets:[{label:"Videos",data:yt.map(r=>({x:num(r["Impresiones"]),y:num(r["CTR de miniatura"])*100,r:6+Math.sqrt(num(r["Visualizaciones"])/maxV)*18,_r:r})),
+    backgroundColor:"rgba(255,0,0,.35)",borderColor:"#FF0000",borderWidth:1.5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tooltip,callbacks:{label:c=>{const r=c.raw._r;return [` ${r._t.slice(0,48)}`,` Impresiones: ${fmt(num(r["Impresiones"]))} · CTR: ${pct(num(r["CTR de miniatura"]))}`,` Vistas: ${fmt(num(r["Visualizaciones"]))} · Suscriptores: ${fmt(num(r["Suscriptores ganados"]))}`];}}}},
+      scales:{x:{title:{display:true,text:"Impresiones de la miniatura"},beginAtZero:true},y:{title:{display:true,text:"CTR (%)"},beginAtZero:true}},
+      onClick:(e,els)=>{ if(els.length){ ESTADO.videoSel=yt[els[0].index]._id; tablaContenido(D.Contenido.filter(r=>F().red(r["Red"]))); graficoVideo(); document.getElementById("cVideo")?.scrollIntoView({behavior:"smooth",block:"center"});} }}});
+}
+
+function proyeccion(f){
+  const proy=(D.Proyeccion||[]).filter(r=>r["Red"]&&r["Requisito"]&&f.red(r["Red"]));
+  document.getElementById("proy").innerHTML = proy.length ? `<table><tr><th>Red</th><th>Requisito</th><th class="n">Actual</th><th class="n">Meta</th><th style="width:28%">Avance</th><th class="n">Ritmo diario (30 días)</th><th class="n">Días estimados</th></tr>`+
+    proy.map(r=>{const av=Math.min(1,num(r["Avance"])),c=colorRed(r["Red"],D.redes.indexOf(r["Red"]));const dias=r["Días estimados para la meta"]||"—";
+      return `<tr><td><span class="punto" style="background:${c}"></span>${esc(r["Red"])}</td><td>${esc(r["Requisito"])}</td><td class="n">${fmt(num(r["Valor actual"]))}</td><td class="n">${fmt(num(r["Meta"]))}</td>
+      <td>${pct(av,1)}<div class="barra"><div style="width:${Math.max(av*100,.5)}%;background:${c}"></div></div></td><td class="n">${fmt(num(r["Promedio diario (últimos 30 días)"]))}</td>
+      <td class="n">${/^\d+$/.test(dias)?fmt(+dias)+" días":esc(dias==="Sin crecimiento"?"Faltan datos de crecimiento":dias)}</td></tr>`;}).join("")+
+    `</table><p class="nota">Metas oficiales: Google (2026), YouTube Partner Program; TikTok (2024), Creator Rewards Program. Los días estimados suponen que se mantiene el ritmo de los últimos 30 días; con pocos días de datos la estimación es poco estable.</p>` : `<div class="vacio">Las redes seleccionadas no tienen metas de monetización registradas (solo YouTube y TikTok tienen programa con requisitos publicados).</div>`;
+}
+
 function ultimoCorte(filas){
   const max={}; filas.forEach(r=>{ if(r._f && (!max[r["Red"]] || r._f>max[r["Red"]])) max[r["Red"]]=r._f; });
   return filas.filter(r=>!r._f || +r._f===+max[r["Red"]]);
 }
-
-/* ================= Mapa ================= */
-async function geocodificar(lugar){
-  const cache=JSON.parse(localStorage.getItem("geo")||"{}");
-  if (lugar in cache) return cache[lugar];
-  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(lugar));
-  const j=await r.json(); const p=j[0]?[+j[0].lat,+j[0].lon]:null;
-  cache[lugar]=p; localStorage.setItem("geo",JSON.stringify(cache));
-  await new Promise(s=>setTimeout(s,1100)); // máximo 1 consulta por segundo
-  return p;
+function audiencia(f){
+  const demo=ultimoCorte(D.Demografia.filter(r=>f.red(r["Red"])));
+  if(!demo.length){ vacio("boxDemo","cDemo","Aún no hay datos de edad y género. Se exportan desde TikTok Studio (Seguidores), Meta Business Suite (Público) y YouTube Studio (Audiencia)."); }
+  else {
+    restaurarCanvas("boxDemo","cDemo");
+    const edades=[...new Set(demo.map(r=>r["Rango de edad"]))].sort(), generos=[...new Set(demo.map(r=>r["Género"]))];
+    const col=g=>/mujer|femen/i.test(g)?"#C13584":/hombre|mascul/i.test(g)?"#1877F2":"#98A2B3";
+    const nR=Math.max(1,new Set(demo.map(r=>r["Red"])).size);
+    const op=base(); op.scales={y:{ticks:{callback:v=>v+" %"}}};
+    grafico("cDemo",{type:"bar",data:{labels:edades,datasets:generos.map(g=>({label:g,backgroundColor:col(g),borderRadius:4,data:edades.map(e=>suma(demo.filter(r=>r["Rango de edad"]===e&&r["Género"]===g),"% de audiencia")/nR*100)}))},options:op});
+  }
+  const ub=ultimoCorte(D.Ubicacion.filter(r=>f.red(r["Red"])&&(!f.pais||r["País"]===f.pais)));
+  if(!ub.length){ if(mapa){mapa.remove();mapa=null;} document.getElementById("boxMapa").innerHTML=`<div class="vacio">Aún no hay datos de ubicación. Se exportan con la demografía (país y ciudad de los seguidores). Cuando estén en la hoja, aquí aparecerá el mapa.</div>`; return; }
+  if(!document.getElementById("mapa")) document.getElementById("boxMapa").innerHTML='<div id="mapa"></div>';
+  const nR=Math.max(1,new Set(ub.map(x=>x["Red"])).size), lug={};
+  ub.forEach(r=>{const k=[r["Ciudad"],r["Departamento o estado"],r["País"]].filter(Boolean).join(", ");(lug[k]??=({r,p:0,redes:new Set()}));lug[k].p+=num(r["% de audiencia"])/nR;lug[k].redes.add(r["Red"]);});
+  pintarMapa(Object.entries(lug).sort((a,b)=>b[1].p-a[1].p));
+}
+async function geocodificar(l){
+  const cache=JSON.parse(localStorage.getItem("geo")||"{}"); if(l in cache) return cache[l];
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(l)); const j=await r.json();
+  const p=j[0]?[+j[0].lat,+j[0].lon]:null; cache[l]=p; localStorage.setItem("geo",JSON.stringify(cache)); await new Promise(s=>setTimeout(s,1100)); return p;
 }
 let turnoMapa=0;
 async function pintarMapa(lug){
   const turno=++turnoMapa;
   if(!mapa){mapa=L.map("mapa").setView([4.6,-74.1],4);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(mapa);}
-  if(capaMapa) capaMapa.remove(); capaMapa=L.layerGroup().addTo(mapa);
-  const pts=[];
+  if(capaMapa) capaMapa.remove(); capaMapa=L.layerGroup().addTo(mapa); const pts=[];
   for(const [k,o] of lug.slice(0,40)){
-    let p=null; const la=num(o.r["Latitud (opcional)"]), lo=num(o.r["Longitud (opcional)"]);
-    if(la||lo) p=[la,lo]; else { try{ p=await geocodificar(k); }catch(e){} }
-    if(turno!==turnoMapa) return;
-    if(!p) continue; pts.push(p);
+    let p=null; const la=num(o.r["Latitud (opcional)"]),lo=num(o.r["Longitud (opcional)"]);
+    if(la||lo) p=[la,lo]; else { try{p=await geocodificar(k);}catch(e){} }
+    if(turno!==turnoMapa) return; if(!p) continue; pts.push(p);
     const red=[...o.redes][0];
-    L.circleMarker(p,{radius:6+Math.sqrt(o.p*100)*3,color:o.redes.size>1?"#344054":colorRed(red),fillOpacity:.45}).bindTooltip(k+": "+pct(o.p)).addTo(capaMapa);
+    L.circleMarker(p,{radius:6+Math.sqrt(o.p*100)*3,color:o.redes.size>1?"#344054":colorRed(red),fillOpacity:.45}).bindTooltip(`${k}: ${pct(o.p)} (${[...o.redes].join(", ")})`).addTo(capaMapa);
   }
   if(pts.length) mapa.fitBounds(pts,{maxZoom:7,padding:[20,20]});
 }
 
-/* ================= Inicio ================= */
-["fRed","fDesde","fHasta","fPais","fTipo"].forEach(id=>document.getElementById(id).addEventListener("change",dibujar));
-document.getElementById("btnLimpiar").addEventListener("click",()=>{["fRed","fPais","fTipo","fDesde","fHasta"].forEach(id=>document.getElementById(id).value="");llenarFiltros();dibujar();});
-document.getElementById("btnRecargar").addEventListener("click",cargar);
+function cobertura(){
+  const met=[...METRICAS,"Contenido por publicación","Vistas diarias por video","Edad y género","Ubicación"];
+  const tieneRed=(red,m)=>{
+    if(m==="Contenido por publicación") return D.Contenido.some(r=>r["Red"]===red);
+    if(m==="Vistas diarias por video") return D.VideoDiario.some(r=>r["Red"]===red);
+    if(m==="Edad y género") return D.Demografia.some(r=>r["Red"]===red);
+    if(m==="Ubicación") return D.Ubicacion.some(r=>r["Red"]===red);
+    return D.Diario.some(r=>r["Red"]===red&&tiene(r,m)); };
+  document.getElementById("cobertura").innerHTML=`<div class="scroll"><table><tr><th>Dato</th>${D.redes.map((r,i)=>`<th class="n"><span class="punto" style="background:${colorRed(r,i)}"></span>${esc(r)}</th>`).join("")}</tr>
+   ${met.map(m=>`<tr><td>${m}</td>${D.redes.map(r=>tieneRed(r,m)?`<td class="n ok">✓ cargado</td>`:`<td class="n no">— falta</td>`).join("")}</tr>`).join("")}</table></div>
+   <p class="nota">Si una gráfica aparece vacía al filtrar por una red, esta tabla indica qué dato falta cargar para esa red.</p>`;
+}
+
+function hallazgos(dia, cont, redesAct){
+  const L=[];
+  const vis=suma(dia,"Visualizaciones");
+  if(vis){
+    const porRed=redesAct.map(r=>({r,v:suma(dia.filter(x=>x["Red"]===r),"Visualizaciones")})).sort((a,b)=>b.v-a.v);
+    if(porRed.length>1&&porRed[0].v) L.push(`<b>${esc(porRed[0].r)}</b> concentra el ${pct(porRed[0].v/vis,0)} de las visualizaciones del periodo (${fmt(porRed[0].v)} de ${fmt(vis)}).`);
+    const porDia={}; dia.forEach(r=>{const k=r["Fecha"];porDia[k]=(porDia[k]||0)+num(r["Visualizaciones"]);});
+    const mejor=Object.entries(porDia).sort((a,b)=>b[1]-a[1])[0];
+    if(mejor){ const red=dia.filter(r=>r["Fecha"]===mejor[0]).sort((a,b)=>num(b["Visualizaciones"])-num(a["Visualizaciones"]))[0];
+      L.push(`El mejor día fue el <b>${corta(mejor[0])}</b>, con ${fmt(mejor[1])} visualizaciones; ${fmt(num(red["Visualizaciones"]))} vinieron de ${esc(red["Red"])}.`); }
+  }
+  const eng=redesAct.map(r=>({r,e:engagementDe(dia.filter(x=>x["Red"]===r))})).filter(x=>x.e.tasa!==null&&x.e.inter>0).sort((a,b)=>b.e.tasa-a.e.tasa);
+  if(eng.length) L.push(`El engagement más alto es el de <b>${esc(eng[0].r)}</b>: ${pct(eng[0].e.tasa)} (${fmt(eng[0].e.inter)} interacciones).`);
+  const top=[...cont].sort((a,b)=>num(b["Visualizaciones"])-num(a["Visualizaciones"]))[0];
+  if(top&&num(top["Visualizaciones"])) L.push(`El contenido con más vistas es “${esc(top._t)}” (${esc(top["Red"])}, ${fmt(num(top["Visualizaciones"]))} vistas${tiene(top,"Suscriptores ganados")?", "+fmt(num(top["Suscriptores ganados"]))+" suscriptores ganados":""}).`);
+  const ctr=cont.filter(r=>num(r["Impresiones"])>=20).sort((a,b)=>num(b["CTR de miniatura"])-num(a["CTR de miniatura"]))[0];
+  if(ctr) L.push(`La miniatura con mejor CTR (con al menos 20 impresiones) es “${esc(ctr._t)}”: ${pct(num(ctr["CTR de miniatura"]))}.`);
+  const sinDatos=redesAct.filter(r=>!dia.some(x=>x["Red"]===r&&num(x["Visualizaciones"])>0));
+  if(sinDatos.length) L.push(`Sin visualizaciones registradas en el periodo: ${sinDatos.map(esc).join(", ")}.`);
+  document.getElementById("hallazgos").innerHTML = L.length? L.map(x=>`<li>${x}</li>`).join("") : `<li>No hay datos suficientes en el periodo elegido.</li>`;
+  document.getElementById("detalleDia").innerHTML = `<div class="nota">Haga clic en un día de la gráfica de evolución para ver aquí su detalle.</div>`;
+}
+
+/* ================= Exportar ================= */
+function descargarCSV(){
+  const cols=["Red","Tipo","Fecha de publicación","_t","Visualizaciones","Horas de reproducción","Impresiones","CTR de miniatura","Suscriptores ganados","Interacciones"];
+  const linea=a=>a.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",");
+  const txt=[linea(cols.map(c=>c==="_t"?"Contenido":c)),...contVisible.map(r=>linea(cols.map(c=>r[c])))].join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+txt],{type:"text/csv"})); a.download="contenido.csv"; a.click();
+}
+
+/* ================= Eventos ================= */
+document.querySelector(".chart #cSerie").parentElement.id="boxSerie";
+document.querySelectorAll("#segPeriodo button").forEach(b=>b.onclick=()=>{ESTADO.periodo=+b.dataset.d;aplicarPeriodo();dibujar();});
+["fDesde","fHasta"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{ESTADO.periodo=-1;document.querySelectorAll("#segPeriodo button").forEach(b=>b.classList.remove("on"));dibujar();}));
+["fTipo","fPais","selMetrica"].forEach(id=>document.getElementById(id).addEventListener("change",dibujar));
+document.querySelectorAll("#segModo button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#segModo button").forEach(x=>x.classList.toggle("on",x===b));dibujar();});
+document.getElementById("buscar").addEventListener("input",()=>{const f=F();tablaContenido(D.Contenido.filter(r=>f.red(r["Red"])&&(!f.tipo||r["Tipo"]===f.tipo)&&(!r._f||enRango(r._f,f.desde,f.hasta))));});
+document.getElementById("btnZoom").onclick=()=>charts.cSerie?.resetZoom?.();
+document.getElementById("btnCSV").onclick=descargarCSV;
+document.getElementById("btnLimpiar").onclick=()=>{ESTADO.redesOff.clear();ESTADO.periodo=30;document.getElementById("fTipo").value="";document.getElementById("fPais").value="";document.getElementById("buscar").value="";construirFiltros();aplicarPeriodo();dibujar();};
+document.getElementById("btnRecargar").onclick=cargar;
+function programar(){ clearInterval(temporizador); const m=+document.getElementById("fIntervalo").value; localStorage.setItem("intervalo",m); if(m>0) temporizador=setInterval(cargar,m*60000); }
 document.getElementById("fIntervalo").addEventListener("change",programar);
 document.getElementById("fIntervalo").value = localStorage.getItem("intervalo") ?? CONFIG.INTERVALO_INICIAL_MIN;
 programar(); cargar();
